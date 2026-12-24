@@ -1,11 +1,13 @@
 import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
   ArrowRight,
   CarFront,
   Check,
   Fuel,
+  LogOut,
   MapPin,
   Plus,
   Search,
@@ -15,6 +17,7 @@ import {
 } from 'lucide-react'
 
 import { apiAssetUrl, apiRequest, ApiError } from '../services/api'
+import { logoutAdminSession } from '../services/adminSession'
 import { CustomerSiteHeader } from '../components/CustomerSiteHeader'
 import { AdminPasswordConfirmationDialog } from '../components/AdminPasswordConfirmationDialog'
 import { VehicleArtwork } from '../components/VehicleArtwork'
@@ -197,6 +200,10 @@ function AdminLayout({ children, title, description, active }: {
   description: string
   active: string
 }) {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [logoutError, setLogoutError] = useState('')
+  const [logoutPending, setLogoutPending] = useState(false)
   const links = [
     { to: '/admin', label: 'Dashboard' },
     { to: '/admin/bookings', label: 'Bookings' },
@@ -207,6 +214,19 @@ function AdminLayout({ children, title, description, active }: {
     { to: '/admin/cities', label: 'Cities' },
     { to: '/admin/pickup-locations', label: 'Pickup Locations' },
   ]
+
+  async function logout() {
+    setLogoutError('')
+    setLogoutPending(true)
+    try {
+      await logoutAdminSession(queryClient)
+      navigate('/admin/login', { replace: true })
+    } catch (requestError) {
+      setLogoutError(messageFor(requestError))
+      setLogoutPending(false)
+    }
+  }
+
   return (
     <main className="vehicle-admin-page">
       <header className="vehicle-admin-header">
@@ -214,7 +234,18 @@ function AdminLayout({ children, title, description, active }: {
           <span className="brand-mark">LN</span>
           <span className="brand-name"><strong>LAXMI NARASIMHA</strong><small>RENTALS</small></span>
         </Link>
-        <Link to="/" className="vehicle-admin-back"><ArrowLeft size={15} /> Public site</Link>
+        <div className="vehicle-admin-actions">
+          <Link to="/" className="vehicle-admin-back"><ArrowLeft size={15} /> Public site</Link>
+          <button
+            type="button"
+            className="vehicle-admin-logout"
+            onClick={() => void logout()}
+            disabled={logoutPending}
+          >
+            <LogOut size={15} />
+            {logoutPending ? 'Logging out…' : 'Logout'}
+          </button>
+        </div>
       </header>
       <div className="vehicle-admin-shell">
         <nav className="vehicle-admin-sidebar" aria-label="Admin navigation">
@@ -226,6 +257,7 @@ function AdminLayout({ children, title, description, active }: {
           ))}
         </nav>
         <section className="vehicle-admin-content">
+          {logoutError && <p className="vehicle-notice error" role="alert">{logoutError}</p>}
           <div className="vehicle-page-heading">
             <div><p className="vehicle-kicker">ADMIN WORKSPACE</p><h1>{title}</h1><p>{description}</p></div>
           </div>

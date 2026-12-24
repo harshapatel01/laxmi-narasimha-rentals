@@ -24,10 +24,29 @@
 
 .vehicle-admin-header .brand-mark,
 .public-vehicles-header .brand-mark { border-color: #9ab09a; color: #28573a; }
+.vehicle-admin-actions { display: flex; align-items: center; gap: 16px; }
 .vehicle-admin-back,
 .vehicle-back-link { display: inline-flex; align-items: center; gap: 8px; color: #65756a; font-size: 0.84rem; font-weight: 700; transition: color 160ms ease, transform 160ms ease; }
 .vehicle-admin-back:hover,
 .vehicle-back-link:hover { color: #245c39; transform: translateX(-2px); }
+.vehicle-admin-logout {
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #8d352d;
+  background: #fff1ef;
+  border: 1px solid #f1d0ca;
+  border-radius: 0.6rem;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.vehicle-admin-logout:hover:not(:disabled) { background: #fce4e0; }
+.vehicle-admin-logout:disabled { opacity: .65; cursor: wait; }
 
 .vehicle-admin-shell {
   width: min(100%, 1540px);
@@ -382,6 +401,9 @@
 @media (max-width: 700px) {
   .vehicle-admin-header,
   .public-vehicles-header { min-height: 70px; padding-inline: 16px; }
+  .vehicle-admin-header { flex-wrap: wrap; row-gap: 8px; padding-block: 10px; }
+  .vehicle-admin-actions { gap: 10px; margin-left: auto; }
+  .vehicle-admin-logout { min-height: 44px; padding-inline: 10px; }
   .vehicle-admin-shell { padding: 17px 13px 42px; grid-template-columns: 1fr; gap: 17px; }
   .vehicle-admin-sidebar { padding: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; border-radius: 0.75rem; }
   .sidebar-label { display: none; }

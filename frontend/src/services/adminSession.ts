@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { type QueryClient, useQuery } from '@tanstack/react-query'
 
 import { ApiError, apiRequest } from './api'
 
@@ -10,6 +10,11 @@ export interface AdminSession {
 }
 
 export const adminSessionQueryKey = ['admin-session'] as const
+
+export async function logoutAdminSession(queryClient: QueryClient): Promise<void> {
+  await apiRequest('/admin/auth/logout', { method: 'POST' })
+  queryClient.removeQueries({ queryKey: adminSessionQueryKey, exact: true })
+}
 
 export async function fetchAdminSession(): Promise<AdminSession | null> {
   try {

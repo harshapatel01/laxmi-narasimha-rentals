@@ -13,7 +13,7 @@ import {
   refreshCustomerSession,
   useCustomerSession,
 } from '../services/customerSession'
-import { adminSessionQueryKey } from '../services/adminSession'
+import { adminSessionQueryKey, logoutAdminSession } from '../services/adminSession'
 
 interface Customer {
   id: string
@@ -514,8 +514,7 @@ export function AdminDashboardPage() {
   async function logout() {
     setError('')
     try {
-      await apiRequest('/admin/auth/logout', { method: 'POST' })
-      queryClient.setQueryData(adminSessionQueryKey, null)
+      await logoutAdminSession(queryClient)
       navigate('/admin/login', { replace: true })
     } catch (requestError) {
       setError(getErrorMessage(requestError))
