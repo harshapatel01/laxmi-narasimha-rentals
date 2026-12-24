@@ -19,7 +19,7 @@ export const customerNotificationsQueryKey = ['customer-notifications'] as const
 const SESSION_CHANNEL_NAME = 'lnr-customer-session'
 
 function clearCustomerQueries(queryClient: ReturnType<typeof useQueryClient>) {
-  queryClient.clear()
+  queryClient.removeQueries({ queryKey: customerNotificationsQueryKey })
   queryClient.setQueryData(customerSessionQueryKey, null)
 }
 

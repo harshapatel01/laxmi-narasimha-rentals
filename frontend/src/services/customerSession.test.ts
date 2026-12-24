@@ -8,6 +8,7 @@ import {
   refreshCustomerSession,
   type CustomerSession,
 } from './customerSession'
+import { adminSessionQueryKey } from './adminSession'
 
 const customer: CustomerSession = {
   id: 'customer-1',
@@ -73,10 +74,22 @@ describe('customer session cache', () => {
   it('clears customer data after logout', () => {
     const queryClient = new QueryClient()
     queryClient.setQueryData(customerSessionQueryKey, customer)
+    queryClient.setQueryData(adminSessionQueryKey, {
+      id: 'admin-1',
+      username: 'admin',
+      email: 'admin@example.test',
+      role: 'owner',
+    })
 
     clearCustomerSession(queryClient)
 
     expect(queryClient.getQueryData(customerSessionQueryKey)).toBeNull()
+    expect(queryClient.getQueryData(adminSessionQueryKey)).toEqual({
+      id: 'admin-1',
+      username: 'admin',
+      email: 'admin@example.test',
+      role: 'owner',
+    })
     queryClient.clear()
   })
 })

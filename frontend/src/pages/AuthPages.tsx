@@ -13,6 +13,7 @@ import {
   refreshCustomerSession,
   useCustomerSession,
 } from '../services/customerSession'
+import { adminSessionQueryKey } from '../services/adminSession'
 
 interface Customer {
   id: string
@@ -408,6 +409,7 @@ export function CustomerAccountPage() {
 
 export function AdminLoginPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [identity, setIdentity] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -422,6 +424,7 @@ export function AdminLoginPage() {
         method: 'POST',
         body: JSON.stringify({ username_or_email: identity, password }),
       })
+      queryClient.removeQueries({ queryKey: adminSessionQueryKey, exact: true })
       navigate(result.mfa_required ? '/admin/mfa' : '/admin', { replace: true })
     } catch (requestError) {
       setError(getErrorMessage(requestError))
@@ -449,6 +452,7 @@ export function AdminLoginPage() {
 
 export function AdminMfaPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -458,10 +462,11 @@ export function AdminMfaPage() {
     setBusy(true)
     setError('')
     try {
-      await apiRequest<Admin>('/admin/auth/mfa/verify', {
+      const admin = await apiRequest<Admin>('/admin/auth/mfa/verify', {
         method: 'POST',
         body: JSON.stringify({ code }),
       })
+      queryClient.setQueryData(adminSessionQueryKey, admin)
       navigate('/admin', { replace: true })
     } catch (requestError) {
       setError(getErrorMessage(requestError))
@@ -487,6 +492,7 @@ export function AdminMfaPage() {
 
 export function AdminDashboardPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [admin, setAdmin] = useState<Admin | null>(null)
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null)
   const [error, setError] = useState('')
@@ -509,6 +515,7 @@ export function AdminDashboardPage() {
     setError('')
     try {
       await apiRequest('/admin/auth/logout', { method: 'POST' })
+      queryClient.setQueryData(adminSessionQueryKey, null)
       navigate('/admin/login', { replace: true })
     } catch (requestError) {
       setError(getErrorMessage(requestError))

@@ -18,6 +18,7 @@ import { apiAssetUrl, apiRequest, getApiHealth } from './services/api'
 import { CustomerAccountNavigation } from './components/CustomerSiteHeader'
 import { VehicleArtwork } from './components/VehicleArtwork'
 import { useCustomerSession } from './services/customerSession'
+import { useAdminSession } from './services/adminSession'
 import {
   AdminLoginPage,
   AdminMfaPage,
@@ -74,6 +75,7 @@ interface PublicCategory {
 
 export function HomePage() {
   const customerSession = useCustomerSession()
+  const adminSession = useAdminSession()
   const [cityId, setCityId] = useState('')
   const [cityMenuOpen, setCityMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -132,7 +134,11 @@ export function HomePage() {
           <a href="#fleet" onClick={() => setMobileMenuOpen(false)}>Vehicle types</a>
           <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How it works</a>
           <a href="#support" onClick={() => setMobileMenuOpen(false)}>Contact</a>
-          <CustomerAccountNavigation className="home-account-link" />
+          <CustomerAccountNavigation
+            className="home-account-link"
+            adminSession={adminSession.data}
+            adminSessionCheckPending={adminSession.isFetching && adminSession.data == null}
+          />
         </nav>
 
         <div className="header-actions">
@@ -425,7 +431,11 @@ export function HomePage() {
           </Link>
           <p>Here for the miles<br />that make the memories.</p>
           <div className="footer-links">
-            {customerSession.status === 'anonymous' && <Link to="/admin/login">Admin sign in</Link>}
+            {adminSession.data ? (
+              <Link to="/admin">Admin Dashboard</Link>
+            ) : customerSession.status === 'anonymous' && !adminSession.isFetching ? (
+              <Link to="/admin/login">Admin sign in</Link>
+            ) : null}
             <a className="footer-contact" href="#support"><PhoneCall size={17} /> Customer support</a>
           </div>
         </div>

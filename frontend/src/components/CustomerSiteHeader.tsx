@@ -9,6 +9,7 @@ import {
   customerNotificationsQueryKey,
   useCustomerSession,
 } from '../services/customerSession'
+import type { AdminSession } from '../services/adminSession'
 
 function messageFor(error: unknown): string {
   return error instanceof Error
@@ -18,8 +19,12 @@ function messageFor(error: unknown): string {
 
 export function CustomerAccountNavigation({
   className = 'customer-header-action',
+  adminSession,
+  adminSessionCheckPending = false,
 }: {
   className?: string
+  adminSession?: AdminSession | null
+  adminSessionCheckPending?: boolean
 }) {
   const session = useCustomerSession()
   const queryClient = useQueryClient()
@@ -88,9 +93,11 @@ export function CustomerAccountNavigation({
           <Link className={className} to="/register">Create account</Link>
         </>
       )}
-      {session.status === 'anonymous' && (
+      {adminSession ? (
+        <Link className={className} to="/admin">Admin Dashboard</Link>
+      ) : session.status === 'anonymous' && !adminSessionCheckPending ? (
         <Link className={className} to="/admin/login">Admin</Link>
-      )}
+      ) : null}
       {logoutError && <p className="vehicle-notice error" role="alert">{logoutError}</p>}
     </>
   )
